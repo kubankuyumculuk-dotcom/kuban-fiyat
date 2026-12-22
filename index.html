@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#4a423c">
+<title>Kuban Kuyumculuk</title>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:#faf7f2;color:#342e2a;font-family:"Times New Roman","Noto Serif",serif;text-align:center;user-select:none;-webkit-user-select:none}
+#bant{flex:none;width:100%;height:15vh;display:block;background:#8e8378}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1vh 4vw}
+h1{font-size:min(10vh,13vw);line-height:1;letter-spacing:.03em}
+.alt{font-size:min(3vh,3.6vw);letter-spacing:.42em;margin:.5em -.42em 0 0;color:#6f645b}
+#sonuc{width:100%;min-height:36vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#etiket{font-size:min(3.4vh,4.4vw);letter-spacing:.12em;color:#6f645b;min-height:1.3em}
+#ana{font-weight:bold;line-height:1.15;font-size:min(12vh,11vw);font-variant-numeric:lining-nums;white-space:nowrap}
+#ana.fiyat{font-size:min(23vh,16vw)}
+#ayar{font-weight:bold;font-size:min(6vh,6vw);color:#805f35;min-height:1.3em}
+#ayar.mesaj{font-size:min(4.2vh,4.8vw)}
+#kutu{width:min(60vw,64vh);height:9vh;min-height:44px;border:2px solid #8a6a3f;border-radius:0;background:#fff;color:#342e2a;font:min(5vh,6vw) "Times New Roman","Noto Serif",serif;text-align:center;outline:none;caret-color:transparent}
+#kutu.elle{caret-color:auto;outline:3px solid #cdb48f}
+#kutu::placeholder{color:#342e2a;opacity:1}
+.ipucu{font-size:min(2.9vh,3.8vw);margin-top:.7em;color:#6f645b}
+footer{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px 6px;font-size:14px;color:#6f645b}
+#tam{position:fixed;top:0;right:0;min-width:44px;min-height:44px;padding:6px;border:0;background:none;display:flex;align-items:flex-start;justify-content:flex-end;font:12px "Times New Roman","Noto Serif",serif;color:#fff}
+#tam span{background:#4a423c;padding:4px 8px}
+:fullscreen #tam{display:none}
+@media (display-mode:fullscreen){#tam{display:none}}
+#tarih.uyari{background:#8c2f22;color:#fff;padding:4px 8px}
+#kurulum{display:none;position:fixed;inset:0;background:#faf7f2;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;font-size:20px}
+.kur #kurulum{display:flex}
+#kurulum input{width:min(90vw,460px);min-height:56px;border:2px solid #8a6a3f;border-radius:0;background:#fff;color:#342e2a;font:24px monospace;text-align:center;text-transform:uppercase}
+#kurulum button{min-height:52px;padding:0 32px;border:0;background:#4a423c;color:#fff;font:inherit}
+#kmesaj{min-height:1.4em;color:#8c2f22}
+</style>
+</head>
+<body>
+<svg id="bant" aria-hidden="true"></svg>
+<main>
+  <header><h1>KUBAN</h1><p class="alt">KUYUMCULUK</p></header>
+  <section id="sonuc" aria-live="polite"><p id="etiket"></p><p id="ana"></p><p id="ayar"></p></section>
+  <div><input id="kutu" aria-label="Barkod" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search">
+  <p class="ipucu">Fiyatı görmek için ürünün barkodunu okutunuz</p></div>
+</main>
+<footer><span id="tarih"></span><button id="tam" type="button"><span>Tam ekran</span></button></footer>
+<form id="kurulum"><h2>Tablet kodunu girin</h2><p>Kod bir kez girilir, tablet hatırlar.</p><input id="kod" aria-label="Tablet kodu" autocomplete="off" autocorrect="off" spellcheck="false"><button>Kaydet</button><p id="kmesaj" role="alert"></p></form>
+<script>
+const VERI=/*VERI*/null;
+const $=id=>document.getElementById(id), kutu=$('kutu');
+const BEKLE=60000; // sonuç bu kadar ms sonra silinir, karşılama ekranına döner
+let bekleme,sessizlik;
+// Türkçe klavye düzeninde okuyucunun gönderebileceği ı/i/İ harflerini eşitler
+const duzelt=s=>s.replace(/[\s\u0000-\u001f]/g,'').replace(/[ıiİ]/g,'I').toUpperCase();
+let liste=new Map(), sonKod='';
+const kurulumda=()=>document.body.classList.contains('kur');
+function yukle(v){
+  const y=new Map();
+  for(const [k,u] of Object.entries(v.urunler)){const d=duzelt(k); if(!y.has(d)) y.set(d,[k,...u]);}
+  liste=y; $('tarih').textContent='Liste: '+v.tarih;
+  if(sonKod) sonuc(sonKod); // ekrandaki ürünün fiyatı da yenilenir
+}
+
+function yaz(etiket,ana,ayar,sinif){
+  $('etiket').textContent=etiket; $('ana').textContent=ana; $('ayar').textContent=ayar;
+  $('ana').className=sinif==='fiyat'?'fiyat':''; $('ayar').className=sinif==='yok'?'mesaj':'';
+}
+function karsila(){clearTimeout(bekleme); sonKod=''; kutu.placeholder=''; yaz('','Hoş Geldiniz','','');}
+function goster(){
+  clearTimeout(sessizlik);
+  const kod=duzelt(kutu.value); kutu.value=''; okuyucuModu();
+  if(!kod) return;
+  sonuc(kod); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
+}
+function sonuc(kod){
+  sonKod=kod; const u=liste.get(kod);
+  if(u){kutu.placeholder=u[0]; yaz('ÜRÜN FİYATI',u[1].toLocaleString('tr-TR')+' ₺',u[2],'fiyat');}
+  else{kutu.placeholder=kod.slice(0,20); yaz('','Ürün Bulunamadı','Lütfen mağaza görevlimize danışınız','yok');}
+}
+function okuyucuModu(){kutu.classList.remove('elle'); if(kutu.inputMode!=='none'){kutu.inputMode='none'; kutu.blur();} odakla();}
+function odakla(){if(!kurulumda()&&document.activeElement!==kutu) kutu.focus({preventScroll:true});}
+
+document.addEventListener('keydown',e=>{
+  if(kurulumda()) return;
+  odakla();
+  if(e.key==='Enter'||e.key==='Tab'){e.preventDefault(); goster();}
+},true);
+// Okuyucu Enter göndermese de okutma bitince sonucu göster
+kutu.addEventListener('input',()=>{
+  clearTimeout(sessizlik); kutu.placeholder='';
+  if(/[\r\n\t]/.test(kutu.value)) return goster();
+  if(!kutu.classList.contains('elle')) sessizlik=setTimeout(goster,500);
+});
+// Kutuya dokununca elle yazmak için klavye açılır
+kutu.addEventListener('click',()=>{
+  if(kutu.classList.contains('elle')) return;
+  kutu.classList.add('elle'); kutu.inputMode='text'; kutu.blur(); kutu.focus();
+});
+document.addEventListener('click',e=>{if(e.target!==kutu&&!kurulumda()) okuyucuModu();});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){odakla(); uyanikTut();}});
+async function uyanikTut(){try{await navigator.wakeLock.request('screen');}catch(e){}}
+$('tam').addEventListener('click',async()=>{
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(e){}
+  uyanikTut(); odakla();
+});
+
+// Standın üçgen panellerinden esinlenen bant
+(function(){
+  const n=14,w=100,h=65,renk=['#b3a99e','#8e8378','#c9c0b6','#756a60','#a2978b','#dad3ca','#665c53','#988d81'];
+  let t=11; const r=()=>(t=(t*16807)%2147483647)/2147483647;
+  const p=[0,1,2].map(j=>Array.from({length:n+1},(_,i)=>[i*w+(i&&i<n?(r()-.5)*60:0),j*h+(j===1?(r()-.5)*52:0)]));
+  let s='';
+  for(let j=0;j<2;j++)for(let i=0;i<n;i++){
+    const a=p[j][i],b=p[j][i+1],c=p[j+1][i+1],d=p[j+1][i];
+    for(const u of (i+j)%2?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]]){const k=renk[Math.floor(r()*8)]; s+=`<polygon points="${u.join(' ')}" fill="${k}" stroke="${k}"/>`;}
+  }
+  const b=$('bant'); b.setAttribute('viewBox',`0 0 ${n*w} ${2*h}`); b.setAttribute('preserveAspectRatio','xMidYMid slice'); b.innerHTML=s;
+})();
+// --- İnternetten yenilenen sürüm (mağazalar arası) ---
+const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
+const oku=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, sakla=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let zaman=0, mesgul=false;
+async function coz(zarf,kod){
+  const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
+  const a=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(zarf.tuz),iterations:zarf.tur},ana,512));
+  const iv=b64(zarf.iv), veri=b64(zarf.veri), hepsi=new Uint8Array(iv.length+veri.length); hepsi.set(iv); hepsi.set(veri,iv.length);
+  const mk=await crypto.subtle.importKey('raw',a.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  if(!await crypto.subtle.verify('HMAC',mk,b64(zarf.mac),hepsi)) throw new Error('kod');
+  const ak=await crypto.subtle.importKey('raw',a.slice(0,32),'AES-CBC',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv},ak,veri)));
+}
+const kurulumAc=m=>{document.body.classList.add('kur'); $('kmesaj').textContent=m||''; $('kod').focus();};
+async function getir(){const r=await fetch('veri.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('ag'); return r.text();}
+async function yenile(){
+  if(mesgul||kurulumda()) return; mesgul=true;
+  try{
+    const ham=await getir();
+    if(ham!==oku('zarf')){
+      const v=await coz(JSON.parse(ham),oku('kod'));
+      if(v.zaman>zaman){zaman=v.zaman; yukle(v); sakla('zarf',ham);}
+    }
+    sakla('baglanti',Date.now());
+  }catch(e){if(e.message==='kod') kurulumAc('Tablet kodu değişmiş, yeni kodu girin.');}
+  mesgul=false;
+  const kopuk=Date.now()-(+oku('baglanti')||0)>UYARI, t=$('tarih');
+  t.classList.toggle('uyari',kopuk); t.textContent=t.textContent.replace(/ · .*/,'')+(kopuk?' · İnternet yok, fiyatlar eski olabilir':'');
+}
+$('kurulum').addEventListener('submit',async e=>{
+  e.preventDefault(); $('kmesaj').textContent='Kontrol ediliyor...';
+  const kod=duzelt($('kod').value).replace(/[^A-Z0-9]/g,'');
+  let ham; try{ham=await getir();}catch(x){$('kmesaj').textContent='Fiyatlara ulaşılamadı. İnterneti kontrol edip tekrar deneyin.'; return;}
+  try{
+    const v=await coz(JSON.parse(ham),kod);
+    sakla('kod',kod); sakla('zarf',ham); sakla('baglanti',Date.now()); zaman=v.zaman;
+    $('kod').value=''; $('kod').blur(); document.body.classList.remove('kur'); yukle(v); karsila(); odakla();
+  }catch(x){$('kmesaj').textContent='Kod yanlış. Kontrol edip tekrar girin.';}
+});
+async function cevrimici(){
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setInterval(yenile,ARALIK); addEventListener('online',yenile);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) yenile();});
+  if(!oku('kod')) return kurulumAc();
+  try{const v=await coz(JSON.parse(oku('zarf')),oku('kod')); zaman=v.zaman; yukle(v);}catch(e){}
+  yenile(); uyanikTut();
+}
+karsila(); odakla();
+if(VERI) yukle(VERI); else cevrimici();
+</script>
+</body>
+</html>
