@@ -24,7 +24,7 @@ h1{font-size:min(10vh,13vw);line-height:1;letter-spacing:.03em}
 #indirimli{display:none;font-weight:bold;line-height:1.1;color:#b3261e;font-size:min(15vh,13vw);font-variant-numeric:lining-nums;white-space:nowrap}
 .ind #oran,.ind #indirimli{display:block}
 #personel{font-size:13px;color:#6f645b;text-align:right}
-#ayar{font-weight:bold;font-size:min(6vh,6vw);color:#805f35;min-height:1.3em}
+#ayar{font-weight:bold;font-size:min(6vh,5vw);color:#805f35;min-height:1.3em}
 #ayar.mesaj{font-size:min(4.2vh,4.8vw)}
 #kutu{width:min(60vw,64vh);height:9vh;min-height:44px;border:2px solid #8a6a3f;border-radius:0;background:#fff;color:#342e2a;font:min(5vh,6vw) "Times New Roman","Noto Serif",serif;text-align:center;outline:none;caret-color:transparent}
 #kutu.elle{caret-color:auto;outline:3px solid #cdb48f}
@@ -141,7 +141,7 @@ $('tam').addEventListener('click',async()=>{
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='f4454a720b73982f'; // gönderirken ekranın sürümü yazılır
+const EKRAN='0e3c3ec3c8b203d8'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
