@@ -13,15 +13,19 @@ body{display:flex;flex-direction:column;background:#faf7f2;color:#342e2a;font-fa
 #bant{flex:none;width:100%;height:15vh;display:block;background:#8e8378}
 main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1vh 4vw}
 h1{font-size:min(10vh,13vw);line-height:1;letter-spacing:.03em}
-.alt{font-size:min(3vh,3.6vw);letter-spacing:.42em;margin:.5em -.42em 0 0;color:#6f645b}
+#kart{display:contents}
+#kar,#sus{display:none}
+#karat{margin-bottom:1.2vh;font-weight:bold;font-size:min(4.4vh,4.2vw);color:#805f35}
+#karat:empty{display:none}
+#etiket.lab{font-weight:bold;color:#342e2a;letter-spacing:.06em;font-size:min(4vh,5vw)}
 #sonuc{width:100%;min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #etiket{font-size:min(3.4vh,4.4vw);letter-spacing:.12em;color:#6f645b;min-height:1.3em}
 #ana{font-weight:bold;line-height:1.15;font-size:min(12vh,11vw);font-variant-numeric:lining-nums;white-space:nowrap}
 #ana.fiyat{font-size:min(19vh,15vw)}
-.ind #ana.fiyat{font-size:min(12.5vh,11vw)}
+.ind #ana.fiyat{font-size:min(12vh,11vw)}
 #satir{display:flex;align-items:center;justify-content:center;gap:.6em;font-size:min(4vh,4vw)}
 #oran{display:none;font-weight:bold;font-size:min(7vh,7vw);line-height:1;color:#b3261e;border:3px solid #b3261e;padding:.12em .28em;font-variant-numeric:lining-nums;white-space:nowrap}
-#indirimli{display:none;font-weight:bold;line-height:1.1;color:#b3261e;font-size:min(15vh,13vw);font-variant-numeric:lining-nums;white-space:nowrap}
+#indirimli{display:none;font-weight:bold;line-height:1.1;color:#b3261e;font-size:min(14vh,13vw);font-variant-numeric:lining-nums;white-space:nowrap}
 .ind #oran,.ind #indirimli{display:block}
 #personel{font-size:13px;color:#6f645b;text-align:right}
 #ayar{font-weight:bold;font-size:min(6vh,5vw);color:#805f35;min-height:1.3em}
@@ -46,15 +50,33 @@ footer{flex:none;display:flex;justify-content:space-between;align-items:center;m
 #mlar{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92vw,640px)}
 #magaza button{min-height:64px;border:0;background:#4a423c;color:#fff;font:bold 24px "Times New Roman","Noto Serif",serif}
 #mag{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;font-weight:bold;touch-action:none}
+/* Yeni yıl görünümü: 1 Aralık - 15 Ocak arası kendiliğinden açılır */
+.yy body{background:#17352a}
+.yy #bant{position:fixed;inset:0;height:100%}
+.yy #kar,.yy #sus{display:block;position:fixed;top:0;left:0;width:100%;pointer-events:none}
+.yy #kar{height:100%;overflow:hidden}
+.yy #kar i{position:absolute;top:-3vh;border-radius:50%;background:#fff;animation:kar linear infinite}
+@keyframes kar{to{transform:translate(4vw,108vh)}}
+@media (prefers-reduced-motion:reduce){.yy #kar i{animation:none;display:none}}
+.yy main{position:relative;padding-top:11vh;padding-bottom:0}
+.yy h1{color:#ecd09a;font-size:min(9vh,13vw)}
+.yy #kart{display:flex;flex-direction:column;align-items:center;width:min(92vw,128vh);padding:1.4vh 2vw;background:#fffdf8;border:2px solid #c9a25e;outline:1px solid #c9a25e;outline-offset:5px}
+.yy footer{position:relative;color:#f3e9d6}
+.yy #personel{color:#f3e9d6}
+.yy #tam{z-index:2}
+.yy #kurulum,.yy #magaza{z-index:5}
 </style>
 </head>
 <body>
 <svg id="bant" aria-hidden="true"></svg>
+<div id="kar" aria-hidden="true"></div><svg id="sus" aria-hidden="true"></svg>
 <main>
-  <header><h1>KUBAN</h1><p class="alt">KUYUMCULUK</p></header>
-  <section id="sonuc" aria-live="polite"><p id="etiket"></p><div id="satir"><p id="ana"></p><p id="oran"></p></div><p id="indirimli"></p><p id="ayar"></p></section>
+  <header><h1>KUBAN</h1></header>
+  <div id="kart">
+  <section id="sonuc" aria-live="polite"><p id="etiket"></p><div id="satir"><p id="ana"></p><p id="oran"></p></div><p id="indirimli"></p><p id="ayar"></p><p id="karat"></p></section>
   <div><input id="kutu" aria-label="Barkod" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search">
   <p class="ipucu">Fiyatı görmek için ürünün barkodunu okutunuz</p></div>
+  </div>
 </main>
 <footer><span><span id="mag"></span><span id="tarih"></span></span><span id="personel"></span><button id="tam" type="button"><span>Tam ekran</span></button></footer>
 <form id="kurulum"><h2>Tablet kodunu girin</h2><p>Kod bir kez girilir, tablet hatırlar.</p><input id="kod" aria-label="Tablet kodu" autocomplete="off" autocorrect="off" spellcheck="false"><button>Kaydet</button><p id="kmesaj" role="alert"></p></form>
@@ -64,6 +86,8 @@ const VERI=/*VERI*/null;
 const $=id=>document.getElementById(id), kutu=$('kutu');
 const BEKLE=60000; // sonuç bu kadar ms sonra silinir, karşılama ekranına döner
 let bekleme,sessizlik;
+const bugun=new Date(), yeniYil=bugun.getMonth()===11||(bugun.getMonth()===0&&bugun.getDate()<=15);
+document.documentElement.classList.toggle('yy',yeniYil);
 // Türkçe klavye düzeninde okuyucunun gönderebileceği ı/i/İ harflerini eşitler
 const duzelt=s=>s.replace(/[\s\u0000-\u001f]/g,'').replace(/[ıiİ]/g,'I').toUpperCase();
 let liste=new Map(), baska=new Map(), sonKod='', sonVeri=null, magaza='';
@@ -86,12 +110,13 @@ function magazaSor(){
   document.body.classList.add('sec');
 }
 const tl=n=>n.toLocaleString('tr-TR')+' ₺';
-function yaz(etiket,ana,ayar,sinif,oran,indirimli,personel){
+function yaz(etiket,ana,ayar,sinif,oran,indirimli,personel,karat,lab){
+  $('karat').textContent=karat||''; $('etiket').className=lab?'lab':'';
   $('sonuc').className=oran>0?'ind':''; $('oran').textContent=oran>0?'%'+oran.toLocaleString('tr-TR'):''; $('indirimli').textContent=oran>0?tl(indirimli):''; $('personel').textContent=personel||'';
   $('etiket').textContent=etiket; $('ana').textContent=ana; $('ayar').textContent=ayar;
   $('ana').className=sinif==='fiyat'?'fiyat':''; $('ayar').className=sinif==='yok'?'mesaj':'';
 }
-function karsila(){clearTimeout(bekleme); sonKod=''; kutu.placeholder=''; yaz('','Hoş Geldiniz','','');}
+function karsila(){clearTimeout(bekleme); sonKod=''; kutu.placeholder=''; yaz('','Hoş Geldiniz',yeniYil?'Mutlu Yıllar '+(bugun.getFullYear()+(bugun.getMonth()===11?1:0)):'','');}
 function goster(){
   clearTimeout(sessizlik);
   const kod=duzelt(kutu.value); kutu.value=''; okuyucuModu();
@@ -100,7 +125,7 @@ function goster(){
 }
 function sonuc(kod){
   sonKod=kod; const u=liste.get(kod);
-  if(u){kutu.placeholder=u[0]; yaz('ÜRÜN FİYATI',tl(u[1]),u[2],'fiyat',u[3],u[4],u[5]);}
+  if(u){kutu.placeholder=u[0]; yaz(u[7]?'LABORATUVAR PIRLANTA':'ÜRÜN FİYATI',tl(u[1]),u[2],'fiyat',u[3],u[4],u[5],u[6],u[7]);}
   else{kutu.placeholder=kod.slice(0,20); yaz('','Ürün Bulunamadı',baska.has(kod)?'Bu ürün mağaza listesinde yok':'Lütfen mağaza görevlimize danışınız','yok');}
 }
 function okuyucuModu(){kutu.classList.remove('elle'); if(kutu.inputMode!=='none'){kutu.inputMode='none'; kutu.blur();} odakla();}
@@ -133,20 +158,38 @@ $('tam').addEventListener('click',async()=>{
 
 // Standın üçgen panellerinden esinlenen bant
 (function(){
-  const n=14,w=100,h=65,renk=['#b3a99e','#8e8378','#c9c0b6','#756a60','#a2978b','#dad3ca','#665c53','#988d81'];
+  const n=14,w=100,sat=yeniYil?9:2,h=yeniYil?110:65,renk=yeniYil?['#1b3b2f','#17352a','#204336','#143026','#1d3f32','#234839','#122c22','#193829']:['#b3a99e','#8e8378','#c9c0b6','#756a60','#a2978b','#dad3ca','#665c53','#988d81'];
   let t=11; const r=()=>(t=(t*16807)%2147483647)/2147483647;
-  const p=[0,1,2].map(j=>Array.from({length:n+1},(_,i)=>[i*w+(i&&i<n?(r()-.5)*60:0),j*h+(j===1?(r()-.5)*52:0)]));
+  const p=Array.from({length:sat+1},(_,j)=>j).map(j=>Array.from({length:n+1},(_,i)=>[i*w+(i&&i<n?(r()-.5)*60:0),j*h+(j&&j<sat?(r()-.5)*52:0)]));
   let s='';
-  for(let j=0;j<2;j++)for(let i=0;i<n;i++){
+  for(let j=0;j<sat;j++)for(let i=0;i<n;i++){
     const a=p[j][i],b=p[j][i+1],c=p[j+1][i+1],d=p[j+1][i];
     for(const u of (i+j)%2?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]]){const k=renk[Math.floor(r()*8)]; s+=`<polygon points="${u.join(' ')}" fill="${k}" stroke="${k}"/>`;}
   }
-  const b=$('bant'); b.setAttribute('viewBox',`0 0 ${n*w} ${2*h}`); b.setAttribute('preserveAspectRatio','xMidYMid slice'); b.innerHTML=s;
+  const b=$('bant'); b.setAttribute('viewBox',`0 0 ${n*w} ${sat*h}`); b.setAttribute('preserveAspectRatio','xMidYMid slice'); b.innerHTML=s;
 })();
+// Yeni yıl süsleri: çam girlandı, toplar, ışıklar ve kar
+if(yeniYil){
+  const ciz=()=>{
+    const W=innerWidth, B=Math.min(innerHeight*.12,W*.16), k=Math.max(3,Math.round(W/(B*2.6))), a=W/k; let t=7; const r=()=>(t=(t*16807)%2147483647)/2147483647;
+    const y=x=>{const u=(x%a)/a; return B*.1+B*.52*4*u*(1-u);};
+    let igne='',isik='',top='';
+    for(let x=-6;x<W+6;x+=B*.028) for(let q=0;q<3;q++){const c=r()*Math.PI*2, l=B*(.1+r()*.13), Y=y(Math.max(0,Math.min(W-.01,x)));
+      igne+=`<path d="M${x.toFixed(1)} ${Y.toFixed(1)}l${(Math.cos(c)*l).toFixed(1)} ${(Math.sin(c)*l).toFixed(1)}" stroke="${['#3f7a57','#2f6446','#57926d','#28553c'][Math.floor(r()*4)]}"/>`;}
+    for(let i=0;i<k*7;i++){const x=(i+.5)*a/7; isik+=`<circle cx="${x.toFixed(1)}" cy="${(y(x)+(r()-.5)*B*.16).toFixed(1)}" r="${(B*.026).toFixed(1)}" fill="#ffe7a8"/>`;}
+    const topla=(x,Y,R,g)=>{top+=`<path d="M${x} ${Y}v${R*.7}" stroke="#d9b36c" stroke-width="1.5"/><rect x="${x-R*.2}" y="${Y+R*.6}" width="${R*.4}" height="${R*.28}" fill="#d9b36c"/><circle cx="${x}" cy="${Y+R*1.8}" r="${R}" fill="url(#${g})"/><ellipse cx="${x-R*.35}" cy="${Y+R*1.42}" rx="${R*.2}" ry="${R*.3}" fill="#fff" opacity=".55" transform="rotate(35 ${x-R*.35} ${Y+R*1.42})"/>`;};
+    for(let i=0;i<=k;i++) topla(i*a,B*.12,B*.17,i%2?'altin':'kirmizi');
+    for(let i=0;i<k;i++){topla((i+.3)*a,y((i+.3)*a),B*.12,i%2?'kirmizi':'altin'); topla((i+.7)*a,y((i+.7)*a),B*.12,i%2?'altin':'kirmizi');}
+    const s=$('sus'); s.setAttribute('viewBox',`0 0 ${W} ${B*1.3}`); s.style.height=B*1.3+'px';
+    s.innerHTML=`<defs><radialGradient id="kirmizi" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e2574c"/><stop offset=".55" stop-color="#b3261e"/><stop offset="1" stop-color="#6d120d"/></radialGradient><radialGradient id="altin" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".55" stop-color="#d6ab58"/><stop offset="1" stop-color="#8a6425"/></radialGradient></defs><g fill="none" stroke-width="${Math.max(1.2,B*.014)}" stroke-linecap="round">${igne}</g>${isik}${top}`;
+  };
+  ciz(); addEventListener('resize',ciz);
+  $('kar').innerHTML=Array.from({length:28},(_,i)=>{const b=3+(i*7%6), s=11+(i*5%13); return `<i style="left:${(i*37)%100}%;width:${b}px;height:${b}px;opacity:${.35+(i%4)*.15};animation-duration:${s}s;animation-delay:-${(i*3.7)%s}s"></i>`;}).join('');
+}
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='3a974832d8d29f45'; // gönderirken ekranın sürümü yazılır
+const EKRAN='2b2e104452eab431'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
