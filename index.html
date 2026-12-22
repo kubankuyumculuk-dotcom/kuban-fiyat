@@ -43,7 +43,8 @@ footer{flex:none;display:flex;justify-content:space-between;align-items:center;m
 #kmesaj{min-height:1.4em;color:#8c2f22}
 #magaza{display:none;position:fixed;inset:0;background:#faf7f2;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;font-size:20px}
 .sec #magaza{display:flex}
-#magaza button{width:min(90vw,460px);min-height:72px;border:0;background:#4a423c;color:#fff;font:bold 24px "Times New Roman","Noto Serif",serif}
+#mlar{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92vw,640px)}
+#magaza button{min-height:64px;border:0;background:#4a423c;color:#fff;font:bold 24px "Times New Roman","Noto Serif",serif}
 #mag{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;font-weight:bold;touch-action:none}
 </style>
 </head>
@@ -57,7 +58,7 @@ footer{flex:none;display:flex;justify-content:space-between;align-items:center;m
 </main>
 <footer><span><span id="mag"></span><span id="tarih"></span></span><span id="personel"></span><button id="tam" type="button"><span>Tam ekran</span></button></footer>
 <form id="kurulum"><h2>Tablet kodunu girin</h2><p>Kod bir kez girilir, tablet hatırlar.</p><input id="kod" aria-label="Tablet kodu" autocomplete="off" autocorrect="off" spellcheck="false"><button>Kaydet</button><p id="kmesaj" role="alert"></p></form>
-<section id="magaza"><h2>Bu tablet hangi mağazada?</h2><p>Bir kez seçilir, tablet hatırlar.</p><button type="button" data-m="YALOVA">YALOVA</button><button type="button" data-m="DIGER">DİĞER MAĞAZALAR</button></section>
+<section id="magaza"><h2>Bu tablet hangi mağazada?</h2><p>Bir kez seçilir, tablet hatırlar.</p><div id="mlar"></div></section>
 <script>
 const VERI=/*VERI*/null;
 const $=id=>document.getElementById(id), kutu=$('kutu');
@@ -70,16 +71,20 @@ const oku=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, sakla=(
 const kurulumda=()=>document.body.classList.contains('kur')||document.body.classList.contains('sec');
 // Yalova ayrı şirket: aynı kod orada başka üründür. Her tablet önce kendi listesine, sonra ortak listeye bakar.
 function yukle(v){
-  sonVeri=v; const m=v.magaza||{}, diger=magaza==='YALOVA'?'DIGER':'YALOVA';
+  sonVeri=v; const m=v.magaza||{}, benim=magaza==='YALOVA'?'YALOVA':'DIGER', diger=benim==='YALOVA'?'DIGER':'YALOVA';
   const kur=(...l)=>{const y=new Map(); for(const x of l) for(const [k,u] of Object.entries(x||{})){const d=duzelt(k); if(!y.has(d)) y.set(d,[k,...u]);} return y;};
-  liste=kur(m[magaza],v.urunler); baska=kur(m[diger]); $('tarih').textContent='Liste: '+v.tarih;
+  liste=kur(m[benim],v.urunler); baska=kur(m[diger]); $('tarih').textContent='Liste: '+v.tarih;
   if(sonKod) sonuc(sonKod); // ekrandaki ürünün fiyatı da yenilenir
 }
 function magazaSec(m){
-  magaza=m; sakla('magaza',m); $('mag').textContent=m==='YALOVA'?'YALOVA':'DİĞER MAĞAZALAR';
+  magaza=m; sakla('magaza',m); $('mag').textContent=m;
   document.body.classList.remove('sec'); if(sonVeri) yukle(sonVeri);
 }
-const magazaSor=()=>document.body.classList.add('sec');
+function magazaSor(){
+  const l=(sonVeri&&sonVeri.subeler)||['BOLU','CEVATBEY','ESKİŞEHİR','GEÇİT','İZMİT','NİLÜFER','YALOVA'];
+  $('mlar').replaceChildren(...l.map(ad=>{const b=document.createElement('button'); b.type='button'; b.textContent=ad; b.addEventListener('click',e=>{e.stopPropagation(); magazaSec(ad); karsila(); odakla();}); return b;}));
+  document.body.classList.add('sec');
+}
 const tl=n=>n.toLocaleString('tr-TR')+' ₺';
 function yaz(etiket,ana,ayar,sinif,oran,indirimli,personel){
   $('sonuc').className=oran>0?'ind':''; $('oran').textContent=oran>0?'%'+oran.toLocaleString('tr-TR'):''; $('indirimli').textContent=oran>0?tl(indirimli):''; $('personel').textContent=personel||'';
@@ -141,7 +146,7 @@ $('tam').addEventListener('click',async()=>{
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='0e3c3ec3c8b203d8'; // gönderirken ekranın sürümü yazılır
+const EKRAN='3a974832d8d29f45'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
@@ -177,7 +182,7 @@ $('kurulum').addEventListener('submit',async e=>{
   try{
     const v=await coz(JSON.parse(ham),kod);
     sakla('kod',kod); sakla('zarf',ham); sakla('baglanti',Date.now()); zaman=v.zaman;
-    $('kod').value=''; $('kod').blur(); document.body.classList.remove('kur'); yukle(v); karsila(); odakla();
+    $('kod').value=''; $('kod').blur(); document.body.classList.remove('kur'); yukle(v); karsila(); if(!magaza) magazaSor(); odakla();
   }catch(x){$('kmesaj').textContent='Kod yanlış. Kontrol edip tekrar girin.';}
 });
 async function cevrimici(){
@@ -186,15 +191,15 @@ async function cevrimici(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) yenile();});
   if(!oku('kod')) return kurulumAc();
   try{const v=await coz(JSON.parse(oku('zarf')),oku('kod')); zaman=v.zaman; yukle(v);}catch(e){}
-  yenile(); uyanikTut();
+  await yenile(); uyanikTut();
+  if(!magaza&&!kurulumda()) magazaSor();
 }
-document.querySelectorAll('#magaza button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation(); magazaSec(b.dataset.m); karsila(); odakla();}));
 // Mağazayı değiştirmek için alttaki mağaza adına 5 saniye basılı tutulur
 let basili; $('mag').addEventListener('pointerdown',()=>{basili=setTimeout(magazaSor,5000);});
 for(const o of ['pointerup','pointerleave','pointercancel']) $('mag').addEventListener(o,()=>clearTimeout(basili));
-{const m=oku('magaza'); if(m==='YALOVA'||m==='DIGER') magazaSec(m); else magazaSor();}
+{const m=oku('magaza'); if(m&&m!=='DIGER') magazaSec(m);}
 karsila(); odakla();
-if(VERI) yukle(VERI); else cevrimici();
+if(VERI){yukle(VERI); if(!magaza) magazaSor();} else cevrimici();
 </script>
 </body>
 </html>
