@@ -14,7 +14,7 @@ body{display:flex;flex-direction:column;background:#faf7f2;color:#342e2a;font-fa
 main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1vh 4vw}
 h1{font-size:min(10vh,13vw);line-height:1;letter-spacing:.03em}
 #kart{display:contents}
-#kar,#sus{display:none}
+#kar,#sus,#isik,#orman{display:none}
 #karat{margin-bottom:1.2vh;font-weight:bold;font-size:min(4.4vh,4.2vw);color:#805f35}
 #karat:empty{display:none}
 #etiket.lab{font-weight:bold;color:#342e2a;letter-spacing:.06em;font-size:min(4vh,5vw)}
@@ -27,7 +27,15 @@ h1{font-size:min(10vh,13vw);line-height:1;letter-spacing:.03em}
 #oran{display:none;font-weight:bold;font-size:min(7vh,7vw);line-height:1;color:#b3261e;border:3px solid #b3261e;padding:.12em .28em;font-variant-numeric:lining-nums;white-space:nowrap}
 #indirimli{display:none;font-weight:bold;line-height:1.1;color:#b3261e;font-size:min(14vh,13vw);font-variant-numeric:lining-nums;white-space:nowrap}
 .ind #oran,.ind #indirimli{display:block}
-#personel{font-size:13px;color:#6f645b;text-align:right}
+#personel{position:relative}
+#pac{min-height:36px;padding:4px 14px;border:1px solid currentColor;background:none;color:inherit;font:14px "Times New Roman","Noto Serif",serif}
+#pac:disabled{visibility:hidden}
+#pkutu{position:absolute;right:0;bottom:44px;width:max-content;max-width:86vw;padding:14px 18px;background:#fffdf8;color:#342e2a;border:2px solid #8a6a3f;text-align:left;font-size:18px;line-height:1.5}
+#pkutu b{display:block;font-size:20px}
+#pkutu[hidden]{display:none}
+#sonuc.gir{animation:gir .45s ease-out}
+@keyframes gir{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){#sonuc.gir{animation:none}}
 #ayar{font-weight:bold;font-size:min(6vh,5vw);color:#805f35;min-height:1.3em}
 #ayar.mesaj{font-size:min(4.2vh,4.8vw)}
 #kutu{width:min(60vw,64vh);height:9vh;min-height:44px;border:2px solid #8a6a3f;border-radius:0;background:#fff;color:#342e2a;font:min(5vh,6vw) "Times New Roman","Noto Serif",serif;text-align:center;outline:none;caret-color:transparent}
@@ -51,25 +59,42 @@ footer{flex:none;display:flex;justify-content:space-between;align-items:center;m
 #magaza button{min-height:64px;border:0;background:#4a423c;color:#fff;font:bold 24px "Times New Roman","Noto Serif",serif}
 #mag{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;font-weight:bold;touch-action:none}
 /* Yeni yıl görünümü: 1 Aralık - 15 Ocak arası kendiliğinden açılır */
-.yy body{background:#17352a}
-.yy #bant{position:fixed;inset:0;height:100%}
-.yy #kar,.yy #sus{display:block;position:fixed;top:0;left:0;width:100%;pointer-events:none}
-.yy #kar{height:100%;overflow:hidden}
-.yy #kar i{position:absolute;top:-3vh;border-radius:50%;background:#fff;animation:kar linear infinite}
-@keyframes kar{to{transform:translate(4vw,108vh)}}
-@media (prefers-reduced-motion:reduce){.yy #kar i{animation:none;display:none}}
-.yy main{position:relative;padding-top:11vh;padding-bottom:0}
-.yy h1{color:#ecd09a;font-size:min(9vh,13vw)}
-.yy #kart{display:flex;flex-direction:column;align-items:center;width:min(92vw,128vh);padding:1.4vh 2vw;background:#fffdf8;border:2px solid #c9a25e;outline:1px solid #c9a25e;outline-offset:5px}
+.yy body{background:#0f2a21}
+.yy #bant{position:fixed;top:0;left:0;height:100%}
+.yy #isik,.yy #kar,.yy #sus,.yy #orman{display:block;position:fixed;left:0;width:100%;pointer-events:none}
+.yy #isik,.yy #kar{top:0;height:100%;overflow:hidden}
+.yy #isik i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(240,205,130,.30),rgba(240,205,130,0));animation:gez 17s ease-in-out infinite alternate;will-change:transform}
+.yy #isik i:first-child{left:-35vmax;top:-30vmax}
+.yy #isik i:last-child{right:-35vmax;bottom:-40vmax;animation-duration:23s;animation-direction:alternate-reverse}
+@keyframes gez{to{transform:translate(28vw,18vh)}}
+.yy #sus{top:0}
+.yy #sus svg{position:absolute;top:0;left:0;overflow:visible}
+.yy #sus .lamba{animation:lamba 2.4s ease-in-out infinite alternate;will-change:opacity}
+@keyframes lamba{from{opacity:.25}to{opacity:1}}
+.yy #sus .top{transform-origin:50% 0;animation:salla 4.5s ease-in-out infinite alternate;will-change:transform}
+@keyframes salla{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.yy #orman{bottom:0;height:25vh}
+.yy #kar i{position:absolute;top:-4vh;border-radius:50%;background:#fff;animation:kar linear infinite;will-change:transform}
+@keyframes kar{25%{transform:translate(2.5vw,28vh)}50%{transform:translate(-1vw,56vh)}75%{transform:translate(3vw,84vh)}to{transform:translate(0,112vh)}}
+.yy #kar b{position:absolute;width:2.6vmin;height:2.6vmin;background:#ffe9b0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:parla 4s ease-in-out infinite;opacity:0}
+@keyframes parla{0%,55%,100%{opacity:0;transform:scale(.3) rotate(0)}75%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.yy main{position:relative;padding-top:12vh;padding-bottom:0}
+.yy h1{color:#ecd09a;font-size:min(9.5vh,13vw);display:flex;align-items:center;gap:.32em;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.yy h1::before,.yy h1::after{content:"";width:min(16vw,20vh);height:2px;background:linear-gradient(90deg,rgba(236,208,154,0),#ecd09a)}
+.yy h1::after{transform:scaleX(-1)}
+.yy #kart{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;width:min(88vw,124vh);padding:1.4vh 2vw;background:#fffdf8;border:2px solid #c9a25e;outline:1px solid #e3c283;outline-offset:5px;box-shadow:0 1.4vh 5vh rgba(0,0,0,.45)}
+.yy #kart::after{content:"";position:absolute;top:0;left:0;width:34%;height:100%;background:linear-gradient(100deg,rgba(236,200,120,0),rgba(236,200,120,.38),rgba(236,200,120,0));transform:translateX(-120%);animation:gecis 9s ease-in-out infinite;pointer-events:none}
+@keyframes gecis{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(420%)}}
 .yy footer{position:relative;color:#f3e9d6}
-.yy #personel{color:#f3e9d6}
 .yy #tam{z-index:2}
+.yy #personel{z-index:3}
 .yy #kurulum,.yy #magaza{z-index:5}
+@media (prefers-reduced-motion:reduce){.yy #isik i,.yy #sus .lamba,.yy #sus .top,.yy #kart::after{animation:none}.yy #kar{display:none}}
 </style>
 </head>
 <body>
 <svg id="bant" aria-hidden="true"></svg>
-<div id="kar" aria-hidden="true"></div><svg id="sus" aria-hidden="true"></svg>
+<div id="isik" aria-hidden="true"><i></i><i></i></div><svg id="orman" aria-hidden="true"></svg><div id="kar" aria-hidden="true"></div><div id="sus" aria-hidden="true"></div>
 <main>
   <header><h1>KUBAN</h1></header>
   <div id="kart">
@@ -78,7 +103,7 @@ footer{flex:none;display:flex;justify-content:space-between;align-items:center;m
   <p class="ipucu">Fiyatı görmek için ürünün barkodunu okutunuz</p></div>
   </div>
 </main>
-<footer><span><span id="mag"></span><span id="tarih"></span></span><span id="personel"></span><button id="tam" type="button"><span>Tam ekran</span></button></footer>
+<footer><span><span id="mag"></span><span id="tarih"></span></span><div id="personel"><button id="pac" type="button" disabled aria-expanded="false">Personel</button><div id="pkutu" hidden></div></div><button id="tam" type="button"><span>Tam ekran</span></button></footer>
 <form id="kurulum"><h2>Tablet kodunu girin</h2><p>Kod bir kez girilir, tablet hatırlar.</p><input id="kod" aria-label="Tablet kodu" autocomplete="off" autocorrect="off" spellcheck="false"><button>Kaydet</button><p id="kmesaj" role="alert"></p></form>
 <section id="magaza"><h2>Bu tablet hangi mağazada?</h2><p>Bir kez seçilir, tablet hatırlar.</p><div id="mlar"></div></section>
 <script>
@@ -118,10 +143,25 @@ function magazaSor(){
 const tl=n=>n.toLocaleString('tr-TR')+' ₺';
 function yaz(etiket,ana,ayar,sinif,oran,indirimli,personel,karat,lab){
   $('karat').textContent=karat||''; $('etiket').className=lab?'lab':'';
-  $('sonuc').className=oran>0?'ind':''; $('oran').textContent=oran>0?'%'+oran.toLocaleString('tr-TR'):''; $('indirimli').textContent=oran>0?tl(indirimli):''; $('personel').textContent=personel||'';
+  $('sonuc').className=oran>0?'ind':''; $('oran').textContent=oran>0?'%'+oran.toLocaleString('tr-TR'):''; $('indirimli').textContent=oran>0?tl(indirimli):''; personelYaz(personel);
   $('etiket').textContent=etiket; $('ana').textContent=ana; $('ayar').textContent=ayar;
   $('ana').className=sinif==='fiyat'?'fiyat':''; $('ayar').className=sinif==='yok'?'mesaj':'';
 }
+// Firma ve okutma sayısı müşteriye görünmez; personel düğmeye basınca 15 saniye açık kalır, yeni okutmada kapanır
+let firma='', pkapat;
+function personelYaz(p){firma=p||''; personelKapat(); $('pac').disabled=!sonKod;}
+function personelKapat(){clearTimeout(pkapat); $('pkutu').hidden=true; $('pac').setAttribute('aria-expanded','false');}
+function okutmaSay(kod){
+  const o=jsonOku('okutma'), d=new Date(), iki=n=>String(n).padStart(2,'0'), gun=d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate()); let bugunku=0, hepsi=0;
+  for(const ay of Object.values(o)) for(const [g,l] of Object.entries(ay[magaza||'?']||{})){const n=l[kod.slice(0,20)]||0; hepsi+=n; if(g===gun) bugunku+=n;}
+  return [bugunku,hepsi];
+}
+$('pac').addEventListener('click',()=>{
+  if(!$('pkutu').hidden) return personelKapat();
+  const [b,h]=okutmaSay(sonKod), satir=[...(firma?[['Firma',firma]]:[]),['Barkod',sonKod],...(magaza===ADMIN?[]:[['Bu tablette okutulma',`bugün ${b}, toplam ${h}`]])];
+  $('pkutu').replaceChildren(...satir.map(([a,m])=>{const s=document.createElement('div'), k=document.createElement('b'); s.textContent=a; k.textContent=m; s.append(k); return s;}));
+  $('pkutu').hidden=false; $('pac').setAttribute('aria-expanded','true'); pkapat=setTimeout(personelKapat,15000);
+});
 function karsila(){clearTimeout(bekleme); sonKod=''; kutu.placeholder=''; yaz('','Hoş Geldiniz',yeniYil?'Mutlu Yıllar '+(bugun.getFullYear()+(bugun.getMonth()===11?1:0)):'','');}
 function goster(){
   clearTimeout(sessizlik);
@@ -129,7 +169,7 @@ function goster(){
   if(!kod) return;
   // ADMİN'de aynı barkod iki şubede varsa tekrar okutunca öbürüne geçer; okuyucunun çift göndermesi sayılmaz
   if(kod!==sonKod) sira=0; else if(Date.now()-sonOkutma>1500) sira++; sonOkutma=Date.now();
-  sonuc(kod); say(kod); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
+  say(kod); sonuc(kod); const s=$('sonuc'); s.classList.remove('gir'); void s.offsetWidth; s.classList.add('gir'); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
 }
 // Ürünün şubesinin kendi indirimi varsa listedeki genel oranın yerine geçer. Yuvarlama liste.ps1 ile aynıdır:
 // 10 TL'ye, pırlantada (u[9] = yuvarlanmamış fiyat) 1.000 TL'ye yukarı
@@ -187,23 +227,32 @@ $('tam').addEventListener('click',async()=>{
   }
   const b=$('bant'); b.setAttribute('viewBox',`0 0 ${n*w} ${sat*h}`); b.setAttribute('preserveAspectRatio','xMidYMid slice'); b.innerHTML=s;
 })();
-// Yeni yıl süsleri: çam girlandı, toplar, ışıklar ve kar
+// Yeni yıl süsleri: ışıkları yanıp sönen çam girlandı, sallanan toplar, gece ormanı, kar ve altın parıltılar.
+// Hareketler yalnız transform ve opacity kullanır, eski tabletleri yormaz.
 if(yeniYil){
+  const TOPLAR=[['#e8655a','#b3261e','#5f0f0b'],['#fdebbd','#d8ad59','#7d5a1f'],['#fff','#cfd8d4','#7f8d87']];
   const ciz=()=>{
-    const W=innerWidth, B=Math.min(innerHeight*.12,W*.16), k=Math.max(3,Math.round(W/(B*2.6))), a=W/k; let t=7; const r=()=>(t=(t*16807)%2147483647)/2147483647;
-    const y=x=>{const u=(x%a)/a; return B*.1+B*.52*4*u*(1-u);};
-    let igne='',isik='',top='';
-    for(let x=-6;x<W+6;x+=B*.028) for(let q=0;q<3;q++){const c=r()*Math.PI*2, l=B*(.1+r()*.13), Y=y(Math.max(0,Math.min(W-.01,x)));
-      igne+=`<path d="M${x.toFixed(1)} ${Y.toFixed(1)}l${(Math.cos(c)*l).toFixed(1)} ${(Math.sin(c)*l).toFixed(1)}" stroke="${['#3f7a57','#2f6446','#57926d','#28553c'][Math.floor(r()*4)]}"/>`;}
-    for(let i=0;i<k*7;i++){const x=(i+.5)*a/7; isik+=`<circle cx="${x.toFixed(1)}" cy="${(y(x)+(r()-.5)*B*.16).toFixed(1)}" r="${(B*.026).toFixed(1)}" fill="#ffe7a8"/>`;}
-    const topla=(x,Y,R,g)=>{top+=`<path d="M${x} ${Y}v${R*.7}" stroke="#d9b36c" stroke-width="1.5"/><rect x="${x-R*.2}" y="${Y+R*.6}" width="${R*.4}" height="${R*.28}" fill="#d9b36c"/><circle cx="${x}" cy="${Y+R*1.8}" r="${R}" fill="url(#${g})"/><ellipse cx="${x-R*.35}" cy="${Y+R*1.42}" rx="${R*.2}" ry="${R*.3}" fill="#fff" opacity=".55" transform="rotate(35 ${x-R*.35} ${Y+R*1.42})"/>`;};
-    for(let i=0;i<=k;i++) topla(i*a,B*.12,B*.17,i%2?'altin':'kirmizi');
-    for(let i=0;i<k;i++){topla((i+.3)*a,y((i+.3)*a),B*.12,i%2?'kirmizi':'altin'); topla((i+.7)*a,y((i+.7)*a),B*.12,i%2?'altin':'kirmizi');}
-    const s=$('sus'); s.setAttribute('viewBox',`0 0 ${W} ${B*1.3}`); s.style.height=B*1.3+'px';
-    s.innerHTML=`<defs><radialGradient id="kirmizi" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e2574c"/><stop offset=".55" stop-color="#b3261e"/><stop offset="1" stop-color="#6d120d"/></radialGradient><radialGradient id="altin" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".55" stop-color="#d6ab58"/><stop offset="1" stop-color="#8a6425"/></radialGradient></defs><g fill="none" stroke-width="${Math.max(1.2,B*.014)}" stroke-linecap="round">${igne}</g>${isik}${top}`;
+    const W=innerWidth, H=innerHeight, B=Math.min(H*.13,W*.17), k=Math.max(3,Math.round(W/(B*2.6))), a=W/k; let t=7; const r=()=>(t=(t*16807)%2147483647)/2147483647, n=x=>x.toFixed(1);
+    const y=x=>{const u=(x%a)/a; return B*.1+B*.52*4*u*(1-u);}, svg=(ic,c='')=>`<svg class="${c}" width="${W}" height="${n(B*1.3)}" viewBox="0 0 ${W} ${n(B*1.3)}">${ic}</svg>`;
+    let igne=''; const lamba=['','',''];
+    for(let x=-6;x<W+6;x+=B*.026) for(let q=0;q<3;q++){const c=r()*Math.PI*2, l=B*(.1+r()*.14), Y=y(Math.max(0,Math.min(W-.01,x)));
+      igne+=`<path d="M${n(x)} ${n(Y)}l${n(Math.cos(c)*l)} ${n(Math.sin(c)*l)}" stroke="${['#3f7a57','#2f6446','#5d9a74','#28553c'][Math.floor(r()*4)]}"/>`;}
+    for(let i=0;i<k*8;i++){const x=(i+.5)*a/8, Y=y(x)+(r()-.5)*B*.18; lamba[i%3]+=`<circle cx="${n(x)}" cy="${n(Y)}" r="${n(B*.075)}" fill="#ffd77a" opacity=".28"/><circle cx="${n(x)}" cy="${n(Y)}" r="${n(B*.028)}" fill="#fff3c8"/>`;}
+    let top=''; const topla=(x,Y,R,c,i)=>{const [p,o,s]=TOPLAR[c], id='g'+i;
+      top+=`<svg class="top" style="left:${n(x-R*1.1)}px;top:${n(Y)}px;animation-delay:-${n(i*1.3%9)}s;animation-duration:${n(3.8+i%4*.6)}s" width="${n(R*2.2)}" height="${n(R*3.4)}" viewBox="-55 0 110 170"><defs><radialGradient id="${id}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${p}"/><stop offset=".5" stop-color="${o}"/><stop offset="1" stop-color="${s}"/></radialGradient></defs><path d="M0 0V42" stroke="#d9b36c" stroke-width="3"/><path d="M-11 40h22v14h-22z" fill="#d9b36c"/><circle cy="102" r="50" fill="url(#${id})"/><path d="M-49 92Q0 112 49 92M-49 110Q0 130 49 110" fill="none" stroke="${c===1?'#fff6dc':'#ecd09a'}" stroke-width="3.5" opacity=".75"/><ellipse cx="-19" cy="80" rx="9" ry="14" fill="#fff" opacity=".6" transform="rotate(35 -19 80)"/></svg>`;};
+    let no=0; for(let i=0;i<=k;i++) topla(i*a,B*.1,B*.19,i%2,no++);
+    for(let i=0;i<k;i++) for(const [u,c] of [[.25,2],[.5,i%2?0:1],[.75,i%2?1:0]]) topla((i+u)*a,y((i+u)*a),B*(u===.5?.15:.11),c,no++);
+    $('sus').innerHTML=svg(`<g stroke-width="${n(Math.max(1.2,B*.014))}" stroke-linecap="round">${igne}</g>`)+lamba.map((l,i)=>svg(l,'lamba').replace('<svg ',`<svg style="animation-delay:-${i*.8}s" `)).join('')+top;
+    // Gece ormanı: arkada açık, önde koyu çamlar; dalların ucunda kar
+    const h=H*.25, cam=(x,taban,b,renk,kar)=>{let s=''; for(let i=0;i<4;i++){const u=taban-b+i*b*.2, g=b*(.13+i*.075), v=u+b*.36; s+=`<path d="M${n(x)} ${n(u)}L${n(x+g)} ${n(v)}Q${n(x)} ${n(v-b*.06)} ${n(x-g)} ${n(v)}z" fill="${renk}"/><path d="M${n(x)} ${n(u)}L${n(x+g*.45)} ${n(u+b*.162)}Q${n(x)} ${n(u+b*.1)} ${n(x-g*.45)} ${n(u+b*.162)}z" fill="#eef5f0" opacity="${kar}"/>`;} return s;};
+    let o=''; for(let i=0;i<=16;i++){const x=i/16*W, kenar=Math.abs(i/16-.5)*2; o+=cam(x+(r()-.5)*W*.03,h*.95,h*(.3+kenar*.4+r()*.12),'#1f4d3c',.22);}
+    for(const [x,b] of [[.015,.95],[.075,.72],[.13,.5],[.985,.98],[.925,.7],[.87,.52]]) o+=cam(x*W,h*.97,h*b,'#0c241b',.75);
+    const s=$('orman'); s.setAttribute('viewBox',`0 0 ${W} ${n(h)}`); s.setAttribute('preserveAspectRatio','none');
+    s.innerHTML=o+`<path d="M0 ${n(h*.8)}Q${n(W*.25)} ${n(h*.68)} ${n(W*.5)} ${n(h*.8)}T${W} ${n(h*.78)}V${n(h)}H0z" fill="#0b2119"/><path d="M0 ${n(h*.8)}Q${n(W*.25)} ${n(h*.68)} ${n(W*.5)} ${n(h*.8)}T${W} ${n(h*.78)}" fill="none" stroke="#eef5f0" stroke-width="3" opacity=".7"/>`;
   };
   ciz(); addEventListener('resize',ciz);
-  $('kar').innerHTML=Array.from({length:28},(_,i)=>{const b=3+(i*7%6), s=11+(i*5%13); return `<i style="left:${(i*37)%100}%;width:${b}px;height:${b}px;opacity:${.35+(i%4)*.15};animation-duration:${s}s;animation-delay:-${(i*3.7)%s}s"></i>`;}).join('');
+  $('kar').innerHTML=Array.from({length:40},(_,i)=>{const b=3+(i*7%7), s=12+(i*5%14); return `<i style="left:${(i*37)%100}%;width:${b}px;height:${b}px;opacity:${.35+(i%4)*.17};animation-duration:${s}s;animation-delay:-${(i*3.7)%s}s"></i>`;}).join('')
+    +[[3,30],[96,34],[5,58],[94,62],[14,22],[86,20],[2,78],[97,80],[30,17],[70,18]].map(([x,y],i)=>`<b style="left:${x}%;top:${y}%;animation-delay:-${(i*1.7)%4}s;animation-duration:${4+i%3}s"></b>`).join('');
 }
 // --- Okutma sayımı: tablet kendi sayar, 10 dakikada bir gizli depodaki kendi dosyasına yazar ---
 // okutma = {ay:{mağaza:{gün:{kod:adet}}}}; gönderilemezse tablette birikir, sonra gider
@@ -241,7 +290,7 @@ async function sayimGonder(){
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='adea90861df25316'; // gönderirken ekranın sürümü yazılır
+const EKRAN='70ab6250957c75dd'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
