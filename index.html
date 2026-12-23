@@ -93,11 +93,17 @@ const duzelt=s=>s.replace(/[\s\u0000-\u001f]/g,'').replace(/[ıiİ]/g,'I').toUpp
 let liste=new Map(), baska=new Map(), sonKod='', sonVeri=null, magaza='';
 const oku=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, sakla=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const kurulumda=()=>document.body.classList.contains('kur')||document.body.classList.contains('sec');
-// Yalova ayrı şirket: aynı kod orada başka üründür. Her tablet önce kendi listesine, sonra ortak listeye bakar.
+// Her tablet yalnız kendi mağazasının ürünlerini gösterir (u[10] = şube numarası), ADMİN hepsini.
+// Yalova ayrı şirket: aynı kod orada başka üründür; ADMİN'de ikisi de varsa tekrar okutunca öbürü gösterilir.
+const ADMIN='ADMİN'; let ikinci=new Map(), sira=0, sonOkutma=0;
 function yukle(v){
-  sonVeri=v; sayac=v.sayac||null; const m=v.magaza||{}, benim=magaza==='YALOVA'?'YALOVA':'DIGER', diger=benim==='YALOVA'?'DIGER':'YALOVA';
-  const kur=(...l)=>{const y=new Map(); for(const x of l) for(const [k,u] of Object.entries(x||{})){const d=duzelt(k); if(!y.has(d)) y.set(d,[k,...u]);} return y;};
-  liste=kur(m[benim],v.urunler); baska=kur(m[diger]); $('tarih').textContent='Liste: '+v.tarih;
+  sonVeri=v; sayac=v.sayac||null; const m=v.magaza||{}, yer=(v.subeler||[]).indexOf(magaza), hepsi=magaza===ADMIN, benim=magaza==='YALOVA'?'YALOVA':'DIGER', diger=benim==='YALOVA'?'DIGER':'YALOVA';
+  liste=new Map(); baska=new Map(); ikinci=new Map();
+  for(const [ad,x] of [[benim,m[benim]],['',v.urunler],[diger,m[diger]]]) for(const [k,u] of Object.entries(x||{})){
+    const d=duzelt(k), r=[k,...u], bizim=hepsi||(u[9]===undefined?ad!==diger:u[9]===yer);
+    if(!bizim) baska.set(d,r); else if(!liste.has(d)) liste.set(d,r); else if(hepsi) ikinci.set(d,r);
+  }
+  $('tarih').textContent='Liste: '+v.tarih;
   if(sonKod) sonuc(sonKod); // ekrandaki ürünün fiyatı da yenilenir
 }
 function magazaSec(m){
@@ -106,7 +112,7 @@ function magazaSec(m){
 }
 function magazaSor(){
   const l=(sonVeri&&sonVeri.subeler)||['BOLU','CEVATBEY','ESKİŞEHİR','GEÇİT','İZMİT','NİLÜFER','YALOVA'];
-  $('mlar').replaceChildren(...l.map(ad=>{const b=document.createElement('button'); b.type='button'; b.textContent=ad; b.addEventListener('click',e=>{e.stopPropagation(); magazaSec(ad); karsila(); odakla();}); return b;}));
+  $('mlar').replaceChildren(...[...l,ADMIN].map(ad=>{const b=document.createElement('button'); b.type='button'; b.textContent=ad; b.addEventListener('click',e=>{e.stopPropagation(); magazaSec(ad); karsila(); odakla();}); return b;}));
   document.body.classList.add('sec');
 }
 const tl=n=>n.toLocaleString('tr-TR')+' ₺';
@@ -121,20 +127,24 @@ function goster(){
   clearTimeout(sessizlik);
   const kod=duzelt(kutu.value); kutu.value=''; okuyucuModu();
   if(!kod) return;
+  // ADMİN'de aynı barkod iki şubede varsa tekrar okutunca öbürüne geçer; okuyucunun çift göndermesi sayılmaz
+  if(kod!==sonKod) sira=0; else if(Date.now()-sonOkutma>1500) sira++; sonOkutma=Date.now();
   sonuc(kod); say(kod); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
 }
-// Mağazanın kendi indirimi varsa listedeki genel oranın yerine geçer. Yuvarlama liste.ps1 ile aynıdır:
+// Ürünün şubesinin kendi indirimi varsa listedeki genel oranın yerine geçer. Yuvarlama liste.ps1 ile aynıdır:
 // 10 TL'ye, pırlantada (u[9] = yuvarlanmamış fiyat) 1.000 TL'ye yukarı
 const yukari=(t,k)=>Math.ceil(Math.round(t/k*1e7)/1e7)*k;
+const subesi=u=>(sonVeri.subeler||[])[u[10]]||'';
 function magazaFiyat(u){
-  const o=u&&sonVeri.magazaIndirim&&sonVeri.magazaIndirim[magaza], r=o?o[u[8]]:undefined;
+  const o=u&&sonVeri.magazaIndirim&&sonVeri.magazaIndirim[subesi(u)||magaza], r=o?o[u[8]]:undefined;
   if(r===undefined) return u;
   const y=u.slice(), t=yukari((u[9]||u[1])*(100-r)/100,10);
   y[3]=r; y[4]=r>0?(u[9]?yukari(t,1000):t):u[1]; return y;
 }
 function sonuc(kod){
-  sonKod=kod; const u=magazaFiyat(liste.get(kod));
-  if(u){kutu.placeholder=u[0]; yaz(u[7]?'LABORATUVAR PIRLANTA':'ÜRÜN FİYATI',tl(u[1]),u[2],'fiyat',u[3],u[4],u[5],u[6],u[7]);}
+  sonKod=kod; const a=liste.get(kod), b=ikinci.get(kod), u=magazaFiyat(b&&sira%2?b:a), hepsi=magaza===ADMIN;
+  if(u){kutu.placeholder=u[0]; const obur=b&&subesi(sira%2?a:b);
+    yaz((u[7]?'LABORATUVAR PIRLANTA':'ÜRÜN FİYATI')+(hepsi?' · '+subesi(u):''),tl(u[1]),u[2],'fiyat',u[3],u[4],u[5],obur?(u[6]?u[6]+' · ':'')+obur+' şubesinde de var, görmek için tekrar okutun':u[6],u[7]);}
   else{kutu.placeholder=kod.slice(0,20); yaz('','Ürün Bulunamadı',baska.has(kod)?'Bu ürün mağaza listesinde yok':'Lütfen mağaza görevlimize danışınız','yok');}
 }
 function okuyucuModu(){kutu.classList.remove('elle'); if(kutu.inputMode!=='none'){kutu.inputMode='none'; kutu.blur();} odakla();}
@@ -202,7 +212,7 @@ const jsonOku=k=>{try{return JSON.parse(oku(k))||{}}catch(e){return {}}};
 const toplam=o=>typeof o==='number'?o:Object.values(o).reduce((t,x)=>t+toplam(x),0);
 function say(kod){
   const t=Date.now(), cift=kod===sonSay[0]&&t-sonSay[1]<2000; sonSay=[kod,t];
-  if(VERI||cift) return; // okuyucunun aynı barkodu üst üste göndermesi bir kez sayılır
+  if(VERI||cift||magaza===ADMIN) return; // okuyucunun aynı barkodu üst üste göndermesi bir kez sayılır, ADMİN sayılmaz
   const d=new Date(t), iki=n=>String(n).padStart(2,'0'), ay=d.getFullYear()+'-'+iki(d.getMonth()+1), gun=ay+'-'+iki(d.getDate());
   const o=jsonOku('okutma'), k=kod.slice(0,20); let g=o;
   for(const a of [ay,magaza||'?',gun]) g=g[a]||(g[a]={});
@@ -231,7 +241,7 @@ async function sayimGonder(){
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='5322ce8b13a08354'; // gönderirken ekranın sürümü yazılır
+const EKRAN='adea90861df25316'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
