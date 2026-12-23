@@ -123,8 +123,17 @@ function goster(){
   if(!kod) return;
   sonuc(kod); say(kod); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
 }
+// Mağazanın kendi indirimi varsa listedeki genel oranın yerine geçer. Yuvarlama liste.ps1 ile aynıdır:
+// 10 TL'ye, pırlantada (u[9] = yuvarlanmamış fiyat) 1.000 TL'ye yukarı
+const yukari=(t,k)=>Math.ceil(Math.round(t/k*1e7)/1e7)*k;
+function magazaFiyat(u){
+  const o=u&&sonVeri.magazaIndirim&&sonVeri.magazaIndirim[magaza], r=o?o[u[8]]:undefined;
+  if(r===undefined) return u;
+  const y=u.slice(), t=yukari((u[9]||u[1])*(100-r)/100,10);
+  y[3]=r; y[4]=r>0?(u[9]?yukari(t,1000):t):u[1]; return y;
+}
 function sonuc(kod){
-  sonKod=kod; const u=liste.get(kod);
+  sonKod=kod; const u=magazaFiyat(liste.get(kod));
   if(u){kutu.placeholder=u[0]; yaz(u[7]?'LABORATUVAR PIRLANTA':'ÜRÜN FİYATI',tl(u[1]),u[2],'fiyat',u[3],u[4],u[5],u[6],u[7]);}
   else{kutu.placeholder=kod.slice(0,20); yaz('','Ürün Bulunamadı',baska.has(kod)?'Bu ürün mağaza listesinde yok':'Lütfen mağaza görevlimize danışınız','yok');}
 }
@@ -222,7 +231,7 @@ async function sayimGonder(){
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='296834b806ed24d7'; // gönderirken ekranın sürümü yazılır
+const EKRAN='5322ce8b13a08354'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
