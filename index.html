@@ -95,7 +95,7 @@ const oku=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, sakla=(
 const kurulumda=()=>document.body.classList.contains('kur')||document.body.classList.contains('sec');
 // Yalova ayrı şirket: aynı kod orada başka üründür. Her tablet önce kendi listesine, sonra ortak listeye bakar.
 function yukle(v){
-  sonVeri=v; const m=v.magaza||{}, benim=magaza==='YALOVA'?'YALOVA':'DIGER', diger=benim==='YALOVA'?'DIGER':'YALOVA';
+  sonVeri=v; sayac=v.sayac||null; const m=v.magaza||{}, benim=magaza==='YALOVA'?'YALOVA':'DIGER', diger=benim==='YALOVA'?'DIGER':'YALOVA';
   const kur=(...l)=>{const y=new Map(); for(const x of l) for(const [k,u] of Object.entries(x||{})){const d=duzelt(k); if(!y.has(d)) y.set(d,[k,...u]);} return y;};
   liste=kur(m[benim],v.urunler); baska=kur(m[diger]); $('tarih').textContent='Liste: '+v.tarih;
   if(sonKod) sonuc(sonKod); // ekrandaki ürünün fiyatı da yenilenir
@@ -121,7 +121,7 @@ function goster(){
   clearTimeout(sessizlik);
   const kod=duzelt(kutu.value); kutu.value=''; okuyucuModu();
   if(!kod) return;
-  sonuc(kod); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
+  sonuc(kod); say(kod); clearTimeout(bekleme); bekleme=setTimeout(karsila,BEKLE);
 }
 function sonuc(kod){
   sonKod=kod; const u=liste.get(kod);
@@ -186,10 +186,43 @@ if(yeniYil){
   ciz(); addEventListener('resize',ciz);
   $('kar').innerHTML=Array.from({length:28},(_,i)=>{const b=3+(i*7%6), s=11+(i*5%13); return `<i style="left:${(i*37)%100}%;width:${b}px;height:${b}px;opacity:${.35+(i%4)*.15};animation-duration:${s}s;animation-delay:-${(i*3.7)%s}s"></i>`;}).join('');
 }
+// --- Okutma sayımı: tablet kendi sayar, 10 dakikada bir gizli depodaki kendi dosyasına yazar ---
+// okutma = {ay:{mağaza:{gün:{kod:adet}}}}; gönderilemezse tablette birikir, sonra gider
+let sayac=null, sayGidiyor=false, sonSay=['',0];
+const jsonOku=k=>{try{return JSON.parse(oku(k))||{}}catch(e){return {}}};
+const toplam=o=>typeof o==='number'?o:Object.values(o).reduce((t,x)=>t+toplam(x),0);
+function say(kod){
+  const t=Date.now(), cift=kod===sonSay[0]&&t-sonSay[1]<2000; sonSay=[kod,t];
+  if(VERI||cift) return; // okuyucunun aynı barkodu üst üste göndermesi bir kez sayılır
+  const d=new Date(t), iki=n=>String(n).padStart(2,'0'), ay=d.getFullYear()+'-'+iki(d.getMonth()+1), gun=ay+'-'+iki(d.getDate());
+  const o=jsonOku('okutma'), k=kod.slice(0,20); let g=o;
+  for(const a of [ay,magaza||'?',gun]) g=g[a]||(g[a]={});
+  g[k]=(g[k]||0)+1;
+  const aylar=Object.keys(o).sort(), giden=jsonOku('okutmaGiden');
+  if(aylar.length>3&&giden[aylar[0]]===toplam(o[aylar[0]])) delete o[aylar[0]]; // gönderilmiş en eski ay
+  sakla('okutma',JSON.stringify(o));
+}
+async function sayimGonder(){
+  if(!sayac||sayGidiyor) return; sayGidiyor=true;
+  try{
+    let cihaz=oku('cihaz'); if(!cihaz){cihaz=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join(''); sakla('cihaz',cihaz);}
+    const o=jsonOku('okutma');
+    for(const ay of Object.keys(o)){
+      const n=toplam(o[ay]); if(jsonOku('okutmaGiden')[ay]===n) continue;
+      const iste=s=>fetch(`${sayac.yol}/contents/okutma/${cihaz}/${ay}.json`,{cache:'no-store',...s,headers:{Authorization:'Bearer '+sayac.anahtar,Accept:'application/vnd.github+json'}});
+      const e=await iste(); if(!e.ok&&e.status!==404) break;
+      const sha=e.ok?(await e.json()).sha:undefined, metin=JSON.stringify({guncel:Date.now(),magaza:o[ay]});
+      const y=await iste({method:'PUT',body:JSON.stringify({message:'okutma',sha,content:btoa(Array.from(new TextEncoder().encode(metin),c=>String.fromCharCode(c)).join(''))})});
+      if(!y.ok) break;
+      const giden=jsonOku('okutmaGiden'); giden[ay]=n; sakla('okutmaGiden',JSON.stringify(giden));
+    }
+  }catch(e){}
+  sayGidiyor=false;
+}
 // --- İnternetten yenilenen sürüm (mağazalar arası) ---
 const ARALIK=60000, UYARI=12*3600e3; // dakikada bir bakar; 12 saat bağlanamazsa uyarır
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const EKRAN='2b2e104452eab431'; // gönderirken ekranın sürümü yazılır
+const EKRAN='296834b806ed24d7'; // gönderirken ekranın sürümü yazılır
 let zaman=0, mesgul=false;
 async function coz(zarf,kod){
   const ana=await crypto.subtle.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveBits']);
@@ -231,6 +264,7 @@ $('kurulum').addEventListener('submit',async e=>{
 async function cevrimici(){
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   setInterval(yenile,ARALIK); addEventListener('online',yenile);
+  setInterval(sayimGonder,600000); setTimeout(sayimGonder,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) yenile();});
   if(!oku('kod')) return kurulumAc();
   try{const v=await coz(JSON.parse(oku('zarf')),oku('kod')); zaman=v.zaman; yukle(v);}catch(e){}
